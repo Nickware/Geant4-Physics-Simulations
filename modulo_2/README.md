@@ -2,37 +2,34 @@
 
 ## Propósito
 
-Este módulo amplía el flujo de trabajo de Geant4 para incorporar geometrías CAD en formato STEP. Se estudia la metodología de GUIMesh, que usa FreeCAD para teselar sólidos y exportarlos como GDML, y se prepara un entorno reproducible para repetir sus pruebas.
+Este módulo explora cómo llevar geometrías mecánicas CAD en formato STEP a Geant4 mediante teselación y GDML. Parte del paper sobre GUIMesh y prepara un entorno reproducible con FreeCAD y Geant4 para desarrollar y evaluar ese flujo.
 
-## Objetivos
+## Objetivos de aprendizaje
 
-Al completar el módulo, se espera poder:
+- Describir el proceso STEP → FreeCAD → malla triangular → GDML → Geant4.
+- Comprender el efecto de la Maximum Mesh Deviation (MMD) sobre la precisión de la geometría y el coste computacional.
+- Preparar y verificar el entorno FreeCAD/Geant4/GDML usando el contenedor del módulo.
+- Implementar un exportador STEP→GDML y validarlo con las pruebas geométricas y de transporte presentadas en el paper.
 
-- Explicar el flujo STEP → teselado → GDML → Geant4.
-- Relacionar la desviación máxima de malla (MMD) con precisión geométrica y coste computacional.
-- Preparar un contenedor con FreeCAD y Geant4 habilitado para GDML.
-- Validar geometrías importadas mediante inspección, pruebas de navegación, comparación de energía depositada y mediciones de rendimiento.
+## Recorrido
 
-## Ruta del módulo
+1. Leer el [resumen del paper y su metodología](paper-guimesh.md).
+2. Construir y verificar el entorno siguiendo [Instalación y uso](instalacion-y-uso.md).
+3. Consultar la [guía técnica del contenedor](guia-contenedor-guimesh.md) para conocer su diseño, dependencias y verificaciones.
+4. Implementar el exportador STEP→GDML basado en FreeCAD.
+5. Probar la geometría importada, la navegación, la energía depositada y el rendimiento frente a la referencia CSG.
 
-1. **Leer el paper:** conocer la motivación, el diseño de GUIMesh y los resultados publicados.
-2. **Revisar la metodología:** identificar las geometrías, valores de MMD, fuentes y mediciones que se van a reproducir.
-3. **Preparar el entorno:** construir un contenedor con FreeCAD, Geant4 y soporte GDML.
-4. **Verificar el contenedor:** confirmar que FreeCAD puede leer STEP, producir GDML y que Geant4 carga esos archivos.
-5. **Implementar el exportador STEP→GDML:** automatizar la conversión de volúmenes y materiales.
-6. **Recrear las pruebas:** medir precisión, navegación, energía depositada, tiempo y memoria.
+## Estado actual
 
-## Documentos
+El contenedor está definido en `Dockerfile` y `compose.yaml`. Se construyó con Debian 12, FreeCAD 0.20.2 y Geant4 11.3.2 con soporte GDML. Se comprobó que FreeCAD/Python puede exportar y abrir STEP, y que Geant4 carga un GDML de prueba.
 
-- [Instalación y uso del entorno](instalacion-y-uso.md): protocolo reproducible para construir, verificar y ejecutar el contenedor.
-- [Resumen del paper y metodología](paper-guimesh.md): síntesis del artículo, pruebas de validación y conclusiones.
-- [Guía del contenedor GUIMesh](guia-contenedor-guimesh.md): diseño del entorno, dependencias, pasos de construcción y criterios de aceptación.
+La réplica científica aún no está completa: falta implementar el exportador STEP→GDML y ejecutar la batería experimental del paper. Esa es la siguiente etapa de trabajo.
 
-## Estado y siguiente etapa
+## Archivos del módulo
 
-El contenedor ya está definido en `Dockerfile` y `compose.yaml`, y se construyó con FreeCAD 0.20.2 y Geant4 11.3.2 con soporte GDML. Las comprobaciones iniciales confirmaron que FreeCAD/Python puede exportar y abrir STEP y que Geant4 carga un GDML de prueba.
-
-La siguiente etapa es implementar el exportador STEP→GDML basado en FreeCAD. Luego se probará con las geometrías del paper y se desarrollarán las mediciones de navegación, energía depositada y rendimiento. Los comandos de construcción y verificación están en la [guía del contenedor](guia-contenedor-guimesh.md).
+- [Instalación y uso del entorno](instalacion-y-uso.md): instrucciones reproducibles para usuarios, desde la construcción hasta las verificaciones.
+- [Resumen del paper y metodología](paper-guimesh.md): motivación, procedimiento experimental, resultados y límites del artículo.
+- [Guía técnica del contenedor](guia-contenedor-guimesh.md): decisiones de diseño, criterios de aceptación y comandos de comprobación.
 
 ## Referencia
 
