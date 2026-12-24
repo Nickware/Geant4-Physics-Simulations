@@ -55,7 +55,7 @@ El archivo [`config/versions.env`](config/versions.env) define las versiones y u
 - ROOT en `/opt/root`.
 - Fuentes y compilaciones en `/var/tmp/geant4-physics-install`.
 
-Para cambiar una versión o una ruta, edita este archivo antes de instalar. También se pueden proporcionar variables de entorno para una ejecución puntual, por ejemplo:
+Para cambiar una versión o una ruta, editar este archivo antes de instalar. También se pueden proporcionar variables de entorno para una ejecución puntual, por ejemplo:
 
 ```bash
 sudo env G4_VERSION=11.2.1 G4_PREFIX=/opt/geant4 ./debian/install_geant4.sh
@@ -155,7 +155,7 @@ sudo ./fedora/install_geant4.sh
 
 Actualmente no hay un instalador Fedora/RHEL separado para ROOT; el script Fedora instala únicamente Geant4.
 
-El instalador Debian crea `/etc/profile.d/geant4-root.sh` y no modifica `.bashrc`. Abre una terminal nueva o ejecuta `source /etc/profile.d/geant4-root.sh` para cargar el entorno. La ubicación puede cambiarse con `ENVIRONMENT_FILE`.
+El instalador Debian crea `/etc/profile.d/geant4-root.sh` y no modifica `.bashrc`. Abrir una terminal nueva o ejecutar `source /etc/profile.d/geant4-root.sh` para cargar el entorno. La ubicación puede cambiarse con `ENVIRONMENT_FILE`.
 
 ## Verificación rápida
 
@@ -166,7 +166,7 @@ geant4-config --version
 geant4-config --prefix
 ```
 
-Si necesitas el procedimiento completo o el diagnóstico de un error, consulta la guía de tu distribución. Ambas guías incluyen también un flujo aislado mediante Distrobox.
+Si se requiere el procedimiento completo o el diagnóstico de un error, consultar la guía de la distribución que este empleando. Ambas guías incluyen también un flujo aislado mediante Distrobox.
 
 ## Documentación relacionada
 
