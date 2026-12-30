@@ -57,6 +57,7 @@ El repositorio sigue el flujo completo de trabajo de una simulación: preparar e
 
 - **[installation/](installation/):** instrucciones y scripts para instalar y configurar Geant4, ROOT y sus dependencias en distribuciones basadas en Debian y Fedora.
 - **[geant4-root/](geant4-root/):** proyecto base que integra Geant4 y ROOT. Incluye la definición de la geometría, la configuración con CMake, la visualización y el almacenamiento de resultados.
+- **[modulo_2/](modulo_2/):** estudio de geometrías CAD STEP con FreeCAD, teselado y GDML; incluye el resumen metodológico del paper GUIMesh y la preparación de un contenedor reproducible.
 - **[modulo_1/Basic/B1/](modulo_1/Basic/B1/):** primer ejercicio práctico de Geant4, centrado en compilar y ejecutar una simulación sencilla del paso de una partícula por un detector.
 - **[modulo_1/Basic/B4/](modulo_1/Basic/B4/):** ejercicio sobre el movimiento de partículas cargadas en un campo magnético y el seguimiento numérico de sus trayectorias.
 - **[modulo_1/extended/radioactivatedecay/rdecay01/](modulo_1/extended/radioactivatedecay/rdecay01/):** aplicación de física nuclear para simular decaimientos radiactivos y producir datos de salida en formato ROOT.
@@ -75,6 +76,7 @@ Se recomienda avanzar por el repositorio en este orden:
 4. Estudiar **`rdecay01`** como aplicación de física nuclear y generar sus archivos `.root`.
 5. Analizar esos resultados con la guía de **ROOT** o mediante **PyROOT**.
 6. Consultar **`geant4-examples-guide/`** y **`geant4-ecosystem/`** para explorar aplicaciones más avanzadas.
+7. Continuar con **`modulo_2/`** para importar geometrías CAD STEP a Geant4 mediante FreeCAD y GDML.
 
 Este recorrido conecta los objetivos teóricos del curso con un ciclo reproducible de trabajo:
 
