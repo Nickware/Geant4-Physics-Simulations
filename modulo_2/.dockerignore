@@ -1,0 +1,6 @@
+data/*
+results/*
+app/build/
+*.step
+*.stp
+*.gdml

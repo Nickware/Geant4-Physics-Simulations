@@ -1,0 +1,15 @@
+services:
+  guimesh:
+    build:
+      context: .
+      args:
+        GEANT4_VERSION: "11.3.2"
+        BUILD_JOBS: "8"
+    image: guimesh-repro:geant4-11.3.2
+    working_dir: /workspace
+    volumes:
+      - ./data:/workspace/data
+      - ./results:/workspace/results
+    command: ["bash"]
+    stdin_open: true
+    tty: true

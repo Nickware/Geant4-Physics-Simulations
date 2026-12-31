@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gdml>
+  <define>
+    <position name="origin" unit="mm" x="0" y="0" z="0"/>
+  </define>
+  <materials>
+    <material name="Vacuum" formula="H" Z="1">
+      <D value="1e-25" unit="g/cm3"/>
+      <atom value="1.01" unit="g/mole"/>
+    </material>
+  </materials>
+  <solids>
+    <box name="worldSolid" x="20" y="20" z="20" lunit="mm"/>
+  </solids>
+  <structure>
+    <volume name="world">
+      <materialref ref="Vacuum"/>
+      <solidref ref="worldSolid"/>
+    </volume>
+  </structure>
+  <setup name="Default" version="1.0">
+    <world ref="world"/>
+  </setup>
+</gdml>
