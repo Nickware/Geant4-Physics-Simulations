@@ -74,6 +74,29 @@ FreeCAD se instalará desde los paquetes de la distribución elegida. La imagen 
 - [Documentación oficial de importación GDML](https://geant4.web.cern.ch/documentation/dev/bfad_html/ForApplicationDevelopers/Detector/Geometry/geomXML.html)
 - [Documentación de FreeCAD sobre modo consola](https://github.com/FreeCAD/FreeCAD-documentation/blob/main/wiki/Start_up_and_Configuration.md)
 
+## Contenedor implementado
+
+La carpeta del módulo incluye ahora:
+
+- `Dockerfile`: Debian 12, FreeCAD 0.20.2, Python 3, Xerces-C++ y Geant4 11.3.2 compilado con `GEANT4_USE_GDML=ON`.
+- `compose.yaml`: servicio `guimesh`, con `data/` y `results/` montados para persistir los archivos de trabajo.
+- `app/`: una aplicación C++ mínima y un GDML pequeño para comprobar la lectura con `G4GDMLParser`. Esta prueba no es el exportador STEP→GDML.
+
+La compilación de Geant4 desde fuente puede tardar varios minutos en el primer build y consume varios GB. El número de trabajos puede ajustarse en `compose.yaml` según la memoria y los núcleos disponibles.
+
+### Construcción y verificaciones realizadas
+
+Desde `modulo_2/`:
+
+```bash
+docker compose build
+docker compose run --rm guimesh /workspace/app/build/gdml-smoke /workspace/app/smoke.gdml
+docker compose run --rm guimesh /usr/bin/python3 -c 'import FreeCAD; print(FreeCAD.Version())'
+docker compose run --rm guimesh xmllint --noout /workspace/app/smoke.gdml
+```
+
+También se verificó que FreeCAD/Python puede crear un sólido, exportarlo a STEP y abrirlo de nuevo. La aplicación de prueba cargó `smoke.gdml` e informó `GDML_OK world=world_PV`. Esto verifica instalación e importación GDML; aún falta ejecutar la batería experimental con las geometrías y materiales del paper.
+
 ## Siguiente etapa
 
-Este documento fija el diseño del contenedor. La siguiente etapa es escribir `Dockerfile` y `compose.yaml`, luego construir la imagen y verificar los criterios de aceptación antes de implementar el exportador STEP→GDML.
+Con la imagen y la prueba de carga GDML funcionando, el siguiente paso es implementar el exportador STEP→GDML basado en FreeCAD. Después se ampliarán las verificaciones a geometrías de cilindro, toroide y esferas, y se añadirán pruebas de navegación, energía depositada y rendimiento.
