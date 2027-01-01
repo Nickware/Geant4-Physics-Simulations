@@ -24,12 +24,15 @@ Al completar el módulo, se espera poder:
 
 ## Documentos
 
+- [Instalación y uso del entorno](instalacion-y-uso.md): protocolo reproducible para construir, verificar y ejecutar el contenedor.
 - [Resumen del paper y metodología](paper-guimesh.md): síntesis del artículo, pruebas de validación y conclusiones.
 - [Guía del contenedor GUIMesh](guia-contenedor-guimesh.md): diseño del entorno, dependencias, pasos de construcción y criterios de aceptación.
 
-## Próxima etapa
+## Estado y siguiente etapa
 
-La siguiente etapa es escribir `Dockerfile` y `compose.yaml`, luego construir la imagen y verificar los criterios de aceptación antes de implementar el exportador STEP→GDML.
+El contenedor ya está definido en `Dockerfile` y `compose.yaml`, y se construyó con FreeCAD 0.20.2 y Geant4 11.3.2 con soporte GDML. Las comprobaciones iniciales confirmaron que FreeCAD/Python puede exportar y abrir STEP y que Geant4 carga un GDML de prueba.
+
+La siguiente etapa es implementar el exportador STEP→GDML basado en FreeCAD. Luego se probará con las geometrías del paper y se desarrollarán las mediciones de navegación, energía depositada y rendimiento. Los comandos de construcción y verificación están en la [guía del contenedor](guia-contenedor-guimesh.md).
 
 ## Referencia
 
