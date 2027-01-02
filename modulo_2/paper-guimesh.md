@@ -59,4 +59,4 @@ La validación cubre un conjunto acotado de geometrías y configuraciones. Por e
 
 ## Relación con este módulo
 
-El repositorio ya contiene un contenedor con FreeCAD y Geant4 con GDML, además de una comprobación mínima que carga un GDML de prueba. La siguiente tarea es implementar el exportador STEP→GDML y luego reproducir gradualmente las pruebas del artículo. El protocolo para construir y ejecutar el entorno está en [Instalación y uso](instalacion-y-uso.md); los detalles técnicos del contenedor están en [Guía del contenedor](guia-contenedor-guimesh.md).
+El repositorio ya contiene un contenedor con FreeCAD y Geant4 con GDML, y un exportador inicial por lotes probado con un STEP de dos sólidos. La réplica experimental continúa con las geometrías y pruebas del artículo. El protocolo para construir, ejecutar y usar el exportador está en [Instalación y uso](instalacion-y-uso.md); los detalles técnicos del contenedor están en [Guía del contenedor](guia-contenedor-guimesh.md).

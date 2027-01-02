@@ -1,6 +1,10 @@
 data/*
 results/*
 app/build/
-*.step
-*.stp
-*.gdml
+data/*.step
+data/*.stp
+data/*.gdml
+.aws/
+.codex/
+.agents/
+.git/

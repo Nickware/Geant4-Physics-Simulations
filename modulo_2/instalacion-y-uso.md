@@ -31,7 +31,7 @@ docker compose build
 
 La primera construcción descarga dependencias y compila Geant4, así que puede tardar varios minutos. Las construcciones posteriores reutilizan las capas guardadas por Docker.
 
-## 4. Verificar la instalación
+## 4. Verificar las herramientas instaladas
 
 ### Comprobar que FreeCAD se importa desde Python
 
@@ -59,7 +59,83 @@ docker compose run --rm guimesh xmllint --noout /workspace/app/smoke.gdml
 
 Una ejecución sin salida ni error indica que el XML está bien formado.
 
-## 5. Usar el contenedor
+## 5. Crear una geometría STEP de prueba
+
+Si todavía no se tiene un modelo CAD propio, FreeCAD puede crear una caja y un cilindro, exportarlos a STEP y guardar la prueba en `data/`:
+
+```bash
+docker compose run --rm guimesh /usr/bin/python3 -c 'import FreeCAD as App, Part; doc=App.newDocument("step_test"); box=doc.addObject("Part::Box", "Box"); box.Length=10; box.Width=12; box.Height=14; cyl=doc.addObject("Part::Cylinder", "Cylinder"); cyl.Radius=3; cyl.Height=20; cyl.Placement.Base=App.Vector(20,0,0); doc.recompute(); Part.export([box,cyl], "/workspace/data/prueba.step"); print("STEP creado en /workspace/data/prueba.step")'
+```
+
+Para usar un STEP real, copiarlo a `data/` en el host y sustituir `prueba.step` por su nombre en los pasos siguientes.
+
+## 6. Convertir STEP a GDML
+
+Ejecutar el conversor con la MMD de 0.1 mm y material de silicio:
+
+```bash
+docker compose run --rm guimesh \
+  /usr/bin/python3 /workspace/app/export_step_to_gdml.py \
+  /workspace/data/prueba.step /workspace/results/prueba.gdml \
+  --mmd 0.1 --material G4_Si
+```
+
+La salida debe reportar `STEP_GDML_OK` y el número de sólidos exportados. El parámetro `--mmd` está en milímetros y su valor predeterminado es `0.1`.
+
+## 7. Validar el GDML con XML y Geant4
+
+Primero comprobar que el XML está bien formado y después pedirle al parser de Geant4 que lea la geometría:
+
+```bash
+docker compose run --rm guimesh xmllint --noout /workspace/results/prueba.gdml
+docker compose run --rm guimesh \
+  /workspace/app/build/gdml-smoke /workspace/results/prueba.gdml
+```
+
+La primera orden termina sin mensajes si el XML es válido. La segunda debe imprimir una línea `GDML_OK world=...`.
+
+## 8. Asignar materiales por sólido (opcional)
+
+El material predeterminado es `G4_Si`. Para asignar otros materiales, crear `data/materiales.json` con etiquetas de sólido que FreeCAD muestra al importar el STEP:
+
+```json
+{
+  "Solid": "G4_Al",
+  "Solid001": "G4_Cu"
+}
+```
+
+Ejecutar de nuevo el exportador indicando el archivo:
+
+```bash
+docker compose run --rm guimesh \
+  /usr/bin/python3 /workspace/app/export_step_to_gdml.py \
+  /workspace/data/prueba.step /workspace/results/prueba-materiales.gdml \
+  --mmd 0.1 --materials-json /workspace/data/materiales.json
+```
+
+Validar `prueba-materiales.gdml` con los comandos del paso 7. Los nombres de materiales deben existir en Geant4.
+
+## 9. Repetir con distintas MMD
+
+Para comenzar el barrido descrito en el paper, repetir los pasos 6 y 7 para cada valor:
+
+```bash
+for mmd in 10 1 0.1 0.01 0.001; do
+  docker compose run --rm guimesh \
+    /usr/bin/python3 /workspace/app/export_step_to_gdml.py \
+    /workspace/data/prueba.step "/workspace/results/prueba-mmd-${mmd}.gdml" \
+    --mmd "$mmd"
+  docker compose run --rm guimesh xmllint --noout \
+    "/workspace/results/prueba-mmd-${mmd}.gdml"
+  docker compose run --rm guimesh \
+    /workspace/app/build/gdml-smoke "/workspace/results/prueba-mmd-${mmd}.gdml"
+done
+```
+
+Este bucle comprueba conversión y lectura, pero todavía no reproduce las mediciones de precisión, navegación, energía, tiempo o memoria. Esas pruebas son la etapa experimental siguiente.
+
+## 10. Usar una terminal interactiva
 
 Abrir una terminal interactiva dentro del entorno:
 
@@ -79,7 +155,7 @@ También se puede ejecutar un comando puntual sin abrir una terminal. Por ejempl
 docker compose run --rm guimesh geant4-config --version
 ```
 
-## 6. Archivos de entrada y resultados
+## 11. Archivos de entrada y resultados
 
 Compose monta dos carpetas del host dentro del contenedor:
 
@@ -96,7 +172,7 @@ mkdir -p data results
 
 Los archivos guardados allí permanecen en el host al cerrar o eliminar un contenedor. Por ejemplo, copiar una geometría a `data/` la deja disponible como `/workspace/data/nombre.step`.
 
-## 7. Reconstruir la imagen después de cambios
+## 12. Reconstruir la imagen después de cambios
 
 Si se modifica `Dockerfile`, `compose.yaml` o el código de `app/`, reconstruir y volver a verificar:
 
@@ -107,21 +183,22 @@ docker compose run --rm guimesh /workspace/app/build/gdml-smoke /workspace/app/s
 
 No hace falta reconstruir para cambiar archivos dentro de `data/` o `results/`.
 
-## 8. Problemas comunes
+## 13. Problemas comunes
 
 - **`Cannot connect to the Docker daemon`:** iniciar Docker Engine/Desktop y confirmar que el usuario tenga permiso para usar Docker.
 - **Falta de memoria durante la compilación:** bajar `BUILD_JOBS` en `compose.yaml` a `2` o `4` y repetir `docker compose build`.
 - **Espacio insuficiente:** liberar espacio para la imagen, la caché de compilación y las carpetas de datos.
 - **Cambios de sistema o dependencias:** la versión de Geant4 se fija en `compose.yaml`; FreeCAD proviene de los repositorios de Debian 12. Cambiar esas versiones puede cambiar resultados y requiere repetir las verificaciones.
 - **La ruta STEP no aparece:** confirmar que el archivo esté en `modulo_2/data/`, porque esa carpeta se monta como `/workspace/data/`.
+- **Material no reconocido al cargar GDML:** usar nombres de material disponibles en Geant4 (por ejemplo, `G4_Si`, `G4_Al`, `G4_Cu`) y revisar que cada entrada JSON corresponda a la etiqueta del sólido importado.
 
-## 9. Alcance de la verificación
+## 14. Alcance de la verificación
 
-Las comprobaciones actuales confirman que FreeCAD/Python está disponible, que el XML de prueba es válido y que el parser GDML de Geant4 puede cargar un volumen mundo. También se probó manualmente exportar y volver a abrir un STEP desde FreeCAD.
+Las comprobaciones actuales confirman que FreeCAD/Python está disponible, que el exportador convierte un STEP de prueba de dos sólidos, que el XML es válido y que el parser GDML de Geant4 carga el resultado. Esto valida el flujo básico, pero no certifica todavía geometrías CAD arbitrarias ni reemplaza las pruebas de precisión, navegación y energía del paper.
 
-Estas verificaciones no constituyen todavía la réplica experimental completa del paper. La siguiente etapa es implementar y probar el exportador STEP→GDML; después se añadirán las pruebas de geometría, navegación, energía depositada, tiempo y memoria.
+Estas verificaciones confirman el flujo básico, pero no constituyen todavía la réplica experimental completa del paper. El exportador actual escribe un único GDML autocontenido; después se ampliará la validación a las geometrías, navegación, energía depositada, tiempo y memoria del estudio.
 
-## Documentos del módulo
+## 15. Documentos del módulo
 
 - [README principal del módulo](README.md)
 - [Resumen del paper y metodología](paper-guimesh.md)

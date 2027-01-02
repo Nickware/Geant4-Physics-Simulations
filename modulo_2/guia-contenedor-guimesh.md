@@ -46,7 +46,7 @@ FreeCAD se instalará desde los paquetes de la distribución elegida. La imagen 
 3. Descargar el código fuente de Geant4 desde CERN, fijando versión y checksum.
 4. Configurar y compilar Geant4 con GDML habilitado; instalarlo en una ruta estable dentro de la imagen.
 5. Compilar una aplicación mínima de Geant4 que use `G4GDMLParser` para cargar el archivo madre.
-6. Añadir un script FreeCAD para abrir un STEP, recorrer sus sólidos, teselar con MMD configurable y escribir archivos GDML por volumen más el archivo madre.
+6. Añadir un script FreeCAD para abrir un STEP, recorrer sus sólidos, teselar con MMD configurable y escribir GDML que Geant4 pueda cargar.
 7. Construir la imagen y verificar dentro del contenedor que FreeCAD puede importar STEP y que Geant4 puede analizar un GDML de prueba.
 8. Montar `data/` y `results/` desde el host para ejecutar los ensayos sin reconstruir la imagen.
 
@@ -80,7 +80,8 @@ La carpeta del módulo incluye ahora:
 
 - `Dockerfile`: Debian 12, FreeCAD 0.20.2, Python 3, Xerces-C++ y Geant4 11.3.2 compilado con `GEANT4_USE_GDML=ON`.
 - `compose.yaml`: servicio `guimesh`, con `data/` y `results/` montados para persistir los archivos de trabajo.
-- `app/`: una aplicación C++ mínima y un GDML pequeño para comprobar la lectura con `G4GDMLParser`. Esta prueba no es el exportador STEP→GDML.
+- `app/export_step_to_gdml.py`: conversor por lotes que importa STEP con FreeCAD, tesela los sólidos y escribe un GDML con material por defecto o asignaciones por etiqueta.
+- `app/`: incluye también una aplicación C++ mínima y un GDML pequeño para comprobar la lectura con `G4GDMLParser`.
 
 La compilación de Geant4 desde fuente puede tardar varios minutos en el primer build y consume varios GB. El número de trabajos puede ajustarse en `compose.yaml` según la memoria y los núcleos disponibles.
 
@@ -93,10 +94,14 @@ docker compose build
 docker compose run --rm guimesh /workspace/app/build/gdml-smoke /workspace/app/smoke.gdml
 docker compose run --rm guimesh /usr/bin/python3 -c 'import FreeCAD; print(FreeCAD.Version())'
 docker compose run --rm guimesh xmllint --noout /workspace/app/smoke.gdml
+docker compose run --rm guimesh /usr/bin/python3 /workspace/app/export_step_to_gdml.py /workspace/data/modelo.step /workspace/results/modelo.gdml --mmd 0.1
+docker compose run --rm guimesh /workspace/app/build/gdml-smoke /workspace/results/modelo.gdml
 ```
 
-También se verificó que FreeCAD/Python puede crear un sólido, exportarlo a STEP y abrirlo de nuevo. La aplicación de prueba cargó `smoke.gdml` e informó `GDML_OK world=world_PV`. Esto verifica instalación e importación GDML; aún falta ejecutar la batería experimental con las geometrías y materiales del paper.
+Se probó el exportador con un STEP generado desde FreeCAD que contenía una caja y un cilindro. El script detectó dos sólidos, generó GDML con MMD de 0.1 mm y Geant4 lo cargó con `GDML_OK world=world_PV`. Esta prueba verifica el flujo básico, pero aún falta ejecutar la batería experimental con las geometrías y materiales del paper.
 
 ## Siguiente etapa
 
-Con la imagen y la prueba de carga GDML funcionando, el siguiente paso es implementar el exportador STEP→GDML basado en FreeCAD. Después se ampliarán las verificaciones a geometrías de cilindro, toroide y esferas, y se añadirán pruebas de navegación, energía depositada y rendimiento.
+El exportador STEP→GDML inicial ya está implementado. El siguiente paso es validar cilindro, toroide y esferas con varias MMD, y añadir pruebas de navegación, energía depositada y rendimiento.
+
+La implementación actual genera un único GDML autocontenido. El artículo organiza la salida como archivos por volumen más un archivo madre; replicar ese diseño de archivos es una mejora pendiente si se requiere correspondencia de implementación además de reproducir la metodología.
