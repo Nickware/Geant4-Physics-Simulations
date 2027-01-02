@@ -188,7 +188,7 @@ cmake -S /ruta/al/proyecto -B /ruta/al/proyecto/build
 cmake --build /ruta/al/proyecto/build --parallel "$(nproc)"
 ```
 
-Los README de `modulo_1/Basic/B1` y `geant4-root` documentan ejemplos concretos. Un archivo README sin el código fuente del ejemplo no puede compilarse por sí solo.
+Los README de `modulo_1/basico/B1` y `referencias/geant4-root` documentan ejemplos concretos. Un archivo README sin el código fuente del ejemplo no puede compilarse por sí solo.
 
 ## Diagnóstico
 
